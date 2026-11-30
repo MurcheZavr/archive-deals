@@ -130,7 +130,11 @@ export function normalizeCheapSharkDeal(
     steamAppID,
     coverUrl: hdCover ?? raw.thumb,
     thumbUrl: raw.thumb,
-    dealUrl: `https://www.cheapshark.com/redirect?dealID=${encodeURIComponent(raw.dealID)}`,
+    dealUrl: getDirectStoreUrl({
+      storeID: storeMeta.id,
+      title: raw.title,
+      steamAppID,
+    }),
     releaseYear,
     endsAtMs: computeDeterministicEndTimeMs(raw.dealID, baseNowMs),
     isFree: salePrice === 0,
@@ -185,11 +189,10 @@ const EDITION_PATTERNS: RegExp[] = [
   /\bdirector'?s?\s+cut\b/gi,
 ];
 
-export function normalizeBaseTitle(title: string): string {
+export function stripEditionSuffixes(title: string): string {
   let clean = title
-    .toLowerCase()
     .replace(/[’'`]/g, "'")
-    .replace(/[—–]/g, '-')
+    .replace(/[—–]/g, ' ')
     .replace(/™|®/g, '');
 
   for (const pattern of EDITION_PATTERNS) {
@@ -197,6 +200,44 @@ export function normalizeBaseTitle(title: string): string {
   }
 
   clean = clean
+    .replace(/\s*[:\-–—/|]+\s*$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return clean || title.trim();
+}
+
+export function getDirectStoreUrl(deal: {
+  storeID: string;
+  title: string;
+  steamAppID?: string | null;
+}): string {
+  const cleanTitle = stripEditionSuffixes(deal.title);
+  const steamAppID =
+    deal.steamAppID && deal.steamAppID !== '0' ? deal.steamAppID.trim() : null;
+
+  if (deal.storeID === '1') {
+    return steamAppID
+      ? `https://store.steampowered.com/app/${encodeURIComponent(steamAppID)}/`
+      : `https://store.steampowered.com/search/?term=${encodeURIComponent(cleanTitle)}`;
+  }
+
+  if (deal.storeID === '25') {
+    return `https://store.epicgames.com/browse?q=${encodeURIComponent(cleanTitle)}`;
+  }
+
+  if (deal.storeID === '7') {
+    return `https://www.gog.com/en/games?query=${encodeURIComponent(cleanTitle)}`;
+  }
+
+  return steamAppID
+    ? `https://store.steampowered.com/app/${encodeURIComponent(steamAppID)}/`
+    : `https://store.steampowered.com/search/?term=${encodeURIComponent(cleanTitle)}`;
+}
+
+export function normalizeBaseTitle(title: string): string {
+  const clean = stripEditionSuffixes(title)
+    .toLowerCase()
     .replace(/[:\-–—/|]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

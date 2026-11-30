@@ -7,6 +7,7 @@ import {
   filterAndSortDeals,
   formatCountdown,
   formatPrice,
+  getDirectStoreUrl,
   isTopQualityDeal,
   normalizeBaseTitle,
   normalizeCheapSharkDeal,
@@ -189,3 +190,34 @@ test('isTopQualityDeal enforces >= 75 Metacritic or Steam rating', () => {
   assert.equal(isTopQualityDeal({ ...base, metacriticScore: 76, steamRatingPercent: 0 }), true);
   assert.equal(isTopQualityDeal({ ...base, metacriticScore: 0, steamRatingPercent: 85 }), true);
 });
+
+test('getDirectStoreUrl builds direct official store links without cheapshark redirect', () => {
+  assert.equal(
+    getDirectStoreUrl({ storeID: '1', title: 'Cyberpunk 2077', steamAppID: '1091500' }),
+    'https://store.steampowered.com/app/1091500/',
+  );
+  assert.equal(
+    getDirectStoreUrl({ storeID: '1', title: 'Cyberpunk 2077 Ultimate Edition', steamAppID: null }),
+    'https://store.steampowered.com/search/?term=Cyberpunk%202077',
+  );
+  assert.equal(
+    getDirectStoreUrl({ storeID: '25', title: 'Battlefield 2042 Elite Edition', steamAppID: '1517290' }),
+    'https://store.epicgames.com/browse?q=Battlefield%202042',
+  );
+  assert.equal(
+    getDirectStoreUrl({ storeID: '7', title: 'The Witcher 3: Wild Hunt — Complete Edition', steamAppID: '292030' }),
+    'https://www.gog.com/en/games?query=The%20Witcher%203%3A%20Wild%20Hunt',
+  );
+  assert.equal(
+    getDirectStoreUrl({ storeID: '15', title: 'Hades', steamAppID: '1145360' }),
+    'https://store.steampowered.com/app/1145360/',
+  );
+  assert.equal(
+    getDirectStoreUrl({ storeID: '15', title: 'Hades Deluxe Edition', steamAppID: null }),
+    'https://store.steampowered.com/search/?term=Hades',
+  );
+
+  const normalized = normalizeCheapSharkDeal(sampleRaw, 1000);
+  assert.equal(normalized.dealUrl, 'https://store.steampowered.com/app/1091500/');
+});
+

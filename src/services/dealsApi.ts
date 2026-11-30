@@ -14,6 +14,7 @@ import {
   buildSteamHeaderUrl,
   deduplicateDeals,
   DEFAULT_EXCHANGE_RATES,
+  getDirectStoreUrl,
   getStoreMeta,
   isSupportedStore,
   isTopQualityDeal,
@@ -356,7 +357,11 @@ export async function fetchDealEnrichment(
     salePrice: deal.salePrice,
     normalPrice: deal.normalPrice,
     savingsPercent: deal.savingsPercent,
-    dealUrl: deal.dealUrl,
+    dealUrl: getDirectStoreUrl({
+      storeID: deal.storeID,
+      title: deal.title,
+      steamAppID,
+    }),
   });
 
   // First seed from any matching titles already in memory
@@ -380,7 +385,11 @@ export async function fetchDealEnrichment(
         salePrice: match.salePrice,
         normalPrice: match.normalPrice,
         savingsPercent: match.savingsPercent,
-        dealUrl: match.dealUrl,
+        dealUrl: getDirectStoreUrl({
+          storeID: match.storeID,
+          title: deal.title,
+          steamAppID: match.steamAppID ?? steamAppID,
+        }),
       });
     }
   }
@@ -434,7 +443,11 @@ export async function fetchDealEnrichment(
           salePrice,
           normalPrice,
           savingsPercent: Math.max(0, Math.min(100, savingsPercent)),
-          dealUrl: `https://www.cheapshark.com/redirect?dealID=${encodeURIComponent(offer.dealID)}`,
+          dealUrl: getDirectStoreUrl({
+            storeID: offer.storeID,
+            title: deal.title,
+            steamAppID,
+          }),
         });
       }
     }
@@ -475,6 +488,10 @@ export async function fetchDealEnrichment(
       const salePrice = Number.parseFloat(bestSteamOffer.salePrice) || 0;
       const normalPrice = Number.parseFloat(bestSteamOffer.normalPrice) || 0;
       const savingsPercent = Math.round(Number.parseFloat(bestSteamOffer.savings) || 0);
+      const resolvedSteamAppId =
+        bestSteamOffer.steamAppID && bestSteamOffer.steamAppID !== '0'
+          ? bestSteamOffer.steamAppID
+          : steamAppID;
       offersByStore.set('1', {
         storeID: '1',
         storeName: 'Steam',
@@ -482,18 +499,31 @@ export async function fetchDealEnrichment(
         salePrice,
         normalPrice,
         savingsPercent: Math.max(0, Math.min(100, savingsPercent)),
-        dealUrl: `https://www.cheapshark.com/redirect?dealID=${encodeURIComponent(bestSteamOffer.dealID)}`,
+        dealUrl: getDirectStoreUrl({
+          storeID: '1',
+          title: deal.title,
+          steamAppID: resolvedSteamAppId,
+        }),
       });
     }
   }
 
-  const sortedOffers = Array.from(offersByStore.values()).sort((a, b) => {
-    const aSup = isSupportedStore(a.storeID) ? 1 : 0;
-    const bSup = isSupportedStore(b.storeID) ? 1 : 0;
-    if (aSup !== bSup) return bSup - aSup;
-    if (a.salePrice !== b.salePrice) return a.salePrice - b.salePrice;
-    return a.storeName.localeCompare(b.storeName);
-  });
+  const sortedOffers = Array.from(offersByStore.values())
+    .map((offer) => ({
+      ...offer,
+      dealUrl: getDirectStoreUrl({
+        storeID: offer.storeID,
+        title: deal.title,
+        steamAppID,
+      }),
+    }))
+    .sort((a, b) => {
+      const aSup = isSupportedStore(a.storeID) ? 1 : 0;
+      const bSup = isSupportedStore(b.storeID) ? 1 : 0;
+      if (aSup !== bSup) return bSup - aSup;
+      if (a.salePrice !== b.salePrice) return a.salePrice - b.salePrice;
+      return a.storeName.localeCompare(b.storeName);
+    });
 
   const enrichment: DealEnrichment = {
     metacriticScore,

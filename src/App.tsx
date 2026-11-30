@@ -28,6 +28,7 @@ import {
   deduplicateDeals,
   DEFAULT_EXCHANGE_RATES,
   filterAndSortDeals,
+  getDirectStoreUrl,
   isTopQualityDeal,
 } from './utils/dealsLogic';
 
@@ -41,7 +42,11 @@ function readStoredFavorites(): DealItem[] {
     const raw = window.localStorage.getItem(LS_FAVORITES);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((item: DealItem) => ({
+      ...item,
+      dealUrl: getDirectStoreUrl(item),
+    }));
   } catch {
     return [];
   }

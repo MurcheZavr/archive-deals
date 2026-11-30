@@ -1,5 +1,5 @@
 import type { DealItem } from '../types/deals';
-import { buildSteamHeaderUrl } from '../utils/dealsLogic';
+import { buildSteamHeaderUrl, getDirectStoreUrl } from '../utils/dealsLogic';
 
 const NOW = Date.now();
 const HOUR = 3600 * 1000;
@@ -54,7 +54,11 @@ function makeFallbackDeal(params: {
     steamAppID: params.steamAppID,
     coverUrl: fallbackThumb,
     thumbUrl: fallbackThumb,
-    dealUrl: params.dealUrl,
+    dealUrl: getDirectStoreUrl({
+      storeID: params.storeID,
+      title: params.title,
+      steamAppID: params.steamAppID,
+    }),
     releaseYear: params.releaseYear,
     endsAtMs: NOW + params.hoursRemaining * HOUR,
     isFree: params.salePrice === 0,
