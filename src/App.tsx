@@ -272,7 +272,7 @@ export default function App() {
       if (exists) {
         return prev.filter((item) => item.dealID !== deal.dealID);
       }
-      return [deal, ...prev];
+      return [{ ...deal, dealUrl: getDirectStoreUrl(deal) }, ...prev];
     });
   };
 

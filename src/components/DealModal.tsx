@@ -85,7 +85,7 @@ export function DealModal({
   const effectiveSteamAppId = enrichment?.steamAppID || deal.steamAppID;
   const effectiveCoverUrl = enrichment?.coverUrl || deal.coverUrl;
 
-  const rawOffers =
+  const offers =
     enrichment && enrichment.offers.length > 0
       ? enrichment.offers
       : [
@@ -96,22 +96,21 @@ export function DealModal({
             salePrice: deal.salePrice,
             normalPrice: deal.normalPrice,
             savingsPercent: deal.savingsPercent,
-            dealUrl: deal.dealUrl,
+            dealUrl: getDirectStoreUrl({
+              storeID: deal.storeID,
+              title: deal.title,
+              steamAppID: effectiveSteamAppId,
+            }),
           },
         ];
 
-  const offers = rawOffers.map((offer) => ({
-    ...offer,
-    dealUrl: getDirectStoreUrl({
-      storeID: offer.storeID,
-      title: deal.title,
-      steamAppID: effectiveSteamAppId,
-    }),
-  }));
-
   const isEpicOrGog = deal.storeID === '25' || deal.storeID === '7';
   const directSteamAppUrl = effectiveSteamAppId
-    ? `https://store.steampowered.com/app/${encodeURIComponent(effectiveSteamAppId)}/`
+    ? getDirectStoreUrl({
+        storeID: '1',
+        title: deal.title,
+        steamAppID: effectiveSteamAppId,
+      })
     : null;
   const hasSteamOffer = offers.some((offer) => offer.storeID === '1');
   const shouldRenderStandaloneSteamButton =
@@ -315,7 +314,11 @@ export function DealModal({
                   const href =
                     isSteamFromExternal && directSteamAppUrl
                       ? directSteamAppUrl
-                      : offer.dealUrl;
+                      : getDirectStoreUrl({
+                          storeID: offer.storeID,
+                          title: deal.title,
+                          steamAppID: effectiveSteamAppId,
+                        });
 
                   return (
                     <a

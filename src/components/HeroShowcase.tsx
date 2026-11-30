@@ -1,6 +1,6 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ExternalLink } from 'lucide-react';
 import type { CurrencyCode, DealItem, ExchangeRates } from '../types/deals';
-import { formatCountdown, formatPrice } from '../utils/dealsLogic';
+import { formatCountdown, formatPrice, getDirectStoreUrl } from '../utils/dealsLogic';
 import { GameCover } from './GameCover';
 
 interface HeroShowcaseProps {
@@ -123,7 +123,7 @@ export function HeroShowcase({
                 </div>
               </div>
 
-              <div className="mt-6">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => onSelectDeal(deal)}
@@ -132,6 +132,15 @@ export function HeroShowcase({
                   <span>Открыть предложение</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </button>
+                <a
+                  href={getDirectStoreUrl(deal)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-black/[0.1] bg-transparent px-5 py-3 text-sm font-medium text-[#1D1D1F] transition-colors hover:border-[#C8A96A] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8A96A] dark:border-white/[0.12] dark:text-[#F5F5F7] dark:hover:border-[#C8A96A]"
+                >
+                  <span>Перейти в {deal.storeName}</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
               </div>
             </div>
           </div>
